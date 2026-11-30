@@ -6,6 +6,7 @@ export interface IBranch {
   phone: string;
   uberUrl?: string;
   pickmeUrl?: string;
+  mapUrl?: string;
   order?: number;
   createdAt?: Date;
   updatedAt?: Date;

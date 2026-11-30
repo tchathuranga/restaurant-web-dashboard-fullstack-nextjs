@@ -7,9 +7,10 @@ export interface BranchInput {
   phone: string;
   uberUrl: string;
   pickmeUrl: string;
+  mapUrl: string;
 }
 
-// Trims and checks the fields an admin can edit. Delivery links are optional but must be http(s) URLs.
+// Trims and checks the fields an admin can edit. Delivery and map links are optional but must be http(s) URLs.
 export function validateBranchBody(body: unknown): { value: BranchInput } | { error: string } {
   const fields = (typeof body === 'object' && body !== null ? body : {}) as Record<string, unknown>;
   const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
@@ -20,6 +21,7 @@ export function validateBranchBody(body: unknown): { value: BranchInput } | { er
     phone: text(fields.phone),
     uberUrl: text(fields.uberUrl),
     pickmeUrl: text(fields.pickmeUrl),
+    mapUrl: text(fields.mapUrl),
   };
 
   if (!value.name || !value.address || !value.hours || !value.phone) {
@@ -27,6 +29,9 @@ export function validateBranchBody(body: unknown): { value: BranchInput } | { er
   }
   if (value.uberUrl && !HTTP_URL.test(value.uberUrl)) {
     return { error: 'Uber Eats link must start with http:// or https://' };
+  }
+  if (value.mapUrl && !HTTP_URL.test(value.mapUrl)) {
+    return { error: 'Google Maps link must start with http:// or https://' };
   }
   if (value.pickmeUrl && !HTTP_URL.test(value.pickmeUrl)) {
     return { error: 'PickMe link must start with http:// or https://' };

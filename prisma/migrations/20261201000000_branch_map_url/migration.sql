@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE `branches` ADD COLUMN `mapUrl` VARCHAR(1000) NOT NULL DEFAULT '';
