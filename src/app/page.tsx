@@ -61,20 +61,29 @@ export default function Home() {
 
   const visibleGroups = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
-    return itemsData
+    // Every category is listed in menu order, including those without dishes yet; dishes in a
+    // category that isn't on the menu go last
+    const groups: ItemData[] = [
+      ...categories.map(
+        ({ name }) => itemsData.find((group) => group.Category === name) ?? { Category: name, data: [] },
+      ),
+      ...itemsData.filter((group) => !categories.some(({ name }) => name === group.Category)),
+    ];
+    return groups
       .filter((group) => selectedCategory === "All" || group.Category === selectedCategory)
       .map((group) => ({
         ...group,
         data: group.data.filter((item) => typeof item.title === "string" && item.title.toLowerCase().includes(term)),
       }))
-      .filter((group) => group.data.length > 0);
-  }, [itemsData, selectedCategory, searchTerm]);
+      .filter((group) => !term || group.data.length > 0);
+  }, [itemsData, categories, selectedCategory, searchTerm]);
 
-  // Subcategories follow the order set in the category manager; any stray names go last
-  const sortSubcategories = (category: string, names: string[]) => {
+  // Subcategories follow the order set in the category manager; any stray names go last.
+  // Those without dishes are listed too, except in search results.
+  const listSubcategories = (category: string, names: string[]) => {
     const preferred = (categories.find((c) => c.name === category)?.subcategories || []).map((s) => s.name);
     return [
-      ...preferred.filter((name) => names.includes(name)),
+      ...preferred.filter((name) => !searchTerm.trim() || names.includes(name)),
       ...names.filter((name) => !preferred.includes(name)).sort(),
     ];
   };
@@ -160,30 +169,37 @@ export default function Home() {
                 <span className="h-px flex-1 bg-gradient-to-r from-gold/50 to-transparent" />
               </div>
 
-              {sortSubcategories(
+              {listSubcategories(
                 group.Category,
                 Array.from(new Set(group.data.map((item) => item.subcategory || group.Category))),
-              ).map((subcategory) => (
-                <div key={subcategory}>
-                  <p className="text-xs font-semibold tracking-[0.2em] uppercase text-amber-700 pb-3 px-1">
-                    {subcategory}
-                  </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 pb-8">
-                    {group.data
-                      .filter((item) => (item.subcategory || group.Category) === subcategory)
-                      .map((item) => (
-                        <ItemContainer
-                          key={item._id}
-                          image={item.image}
-                          title={item.title}
-                          price={item.price}
-                          onDelete={() => setDeleteTarget(item)}
-                          onUpdate={() => openEdit(item)}
-                        />
-                      ))}
+              ).map((subcategory) => {
+                const dishes = group.data.filter((item) => (item.subcategory || group.Category) === subcategory);
+                return (
+                  <div key={subcategory}>
+                    <p className="text-xs font-semibold tracking-[0.2em] uppercase text-amber-700 pb-3 px-1">
+                      {subcategory}
+                    </p>
+                    {dishes.length === 0 ? (
+                      <p className="mb-8 rounded-xl border border-dashed border-gold/50 px-4 py-3 text-sm text-ink-muted">
+                        <span className="font-semibold">Unavailable.</span> No dishes here yet.
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 pb-8">
+                        {dishes.map((item) => (
+                          <ItemContainer
+                            key={item._id}
+                            image={item.image}
+                            title={item.title}
+                            price={item.price}
+                            onDelete={() => setDeleteTarget(item)}
+                            onUpdate={() => openEdit(item)}
+                          />
+                        ))}
+                      </div>
+                    )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ))
         )}

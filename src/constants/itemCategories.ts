@@ -1,11 +1,4 @@
-// Display order of the menu categories; also the only values an item may be saved with
-export const ITEM_CATEGORIES = [
-  'Cafe Items',
-  'North Indian',
-  'South Indian',
-  'Cakes',
-  'Ice Cream',
-  'Chaat Items',
-  'Juices',
-  'Sweets',
-];
+import { SUBCATEGORY_ORDER } from '@/constants/itemSubcategories';
+
+// Built-in menu categories in display order, copied into the database on first use
+export const ITEM_CATEGORIES = Object.keys(SUBCATEGORY_ORDER);
