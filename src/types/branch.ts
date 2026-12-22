@@ -7,6 +7,7 @@ export interface IBranch {
   uberUrl?: string;
   pickmeUrl?: string;
   mapUrl?: string;
+  whatsapp?: string;
   order?: number;
   createdAt?: Date;
   updatedAt?: Date;

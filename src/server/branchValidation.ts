@@ -8,6 +8,7 @@ export interface BranchInput {
   uberUrl: string;
   pickmeUrl: string;
   mapUrl: string;
+  whatsapp: string;
 }
 
 // Trims and checks the fields an admin can edit. Delivery and map links are optional but must be http(s) URLs.
@@ -22,6 +23,7 @@ export function validateBranchBody(body: unknown): { value: BranchInput } | { er
     uberUrl: text(fields.uberUrl),
     pickmeUrl: text(fields.pickmeUrl),
     mapUrl: text(fields.mapUrl),
+    whatsapp: text(fields.whatsapp),
   };
 
   if (!value.name || !value.address || !value.hours || !value.phone) {
@@ -35,6 +37,9 @@ export function validateBranchBody(body: unknown): { value: BranchInput } | { er
   }
   if (value.pickmeUrl && !HTTP_URL.test(value.pickmeUrl)) {
     return { error: 'PickMe link must start with http:// or https://' };
+  }
+  if (value.whatsapp && !/^\+?[\d\s()-]{7,20}$/.test(value.whatsapp)) {
+    return { error: 'WhatsApp number can only contain digits, spaces and a leading +' };
   }
   return { value };
 }

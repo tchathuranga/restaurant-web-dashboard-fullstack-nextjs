@@ -59,6 +59,8 @@ model Branch {
   uberUrl   String   @default("") @db.VarChar(500)
   pickmeUrl String   @default("") @db.VarChar(500)
   mapUrl    String   @default("") @db.VarChar(1000)
+  // WhatsApp number for booking enquiries; empty hides the WhatsApp link
+  whatsapp  String   @default("") @db.VarChar(50)
   order     Int      @default(0)
   createdAt DateTime @default(now()) @db.DateTime(3)
   updatedAt DateTime @updatedAt @db.DateTime(3)
@@ -120,4 +122,27 @@ model Vacancy {
 
   @@index([createdAt])
   @@map("vacancies")
+}
+
+// Guest feedback sent from the website's Feedback page and handled in the dashboard
+model Feedback {
+  id            String    @id @default(uuid()) @db.VarChar(36)
+  type          String    @db.VarChar(20) // Compliment | Complaint
+  focusArea     String    @db.VarChar(20) // Food | Service
+  branch        String    @db.VarChar(100) // a branch name, "Online / Delivery Order" or "General"
+  visitDate     DateTime? @db.Date
+  rating        Int?      @db.TinyInt // 1-5
+  message       String    @db.Text
+  name          String    @db.VarChar(100)
+  email         String    @db.VarChar(255)
+  phone         String    @default("") @db.VarChar(50)
+  wantsFollowUp Boolean   @default(false)
+  status        String    @default("new") @db.VarChar(20) // new | in-progress | resolved
+  staffNote     String?   @db.Text
+  createdAt     DateTime  @default(now()) @db.DateTime(3)
+  updatedAt     DateTime  @updatedAt @db.DateTime(3)
+
+  @@index([createdAt])
+  @@index([status])
+  @@map("feedback")
 }

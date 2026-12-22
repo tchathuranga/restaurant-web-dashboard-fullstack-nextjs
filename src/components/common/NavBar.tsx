@@ -13,7 +13,7 @@ import { brand } from "@/theme/theme";
 
 export const SIDEBAR_WIDTH = 272;
 
-const GROUPS: NavItem["group"][] = ["Content", "Website"];
+const GROUPS: NavItem["group"][] = ["Inbox", "Content", "Website"];
 
 interface NavBarProps {
   isMobile: boolean;

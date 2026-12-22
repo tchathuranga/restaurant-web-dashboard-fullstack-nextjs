@@ -4,6 +4,7 @@ import NewspaperIcon from "@mui/icons-material/Newspaper";
 import CollectionsIcon from "@mui/icons-material/Collections";
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import TuneIcon from "@mui/icons-material/Tune";
+import RateReviewIcon from "@mui/icons-material/RateReview";
 
 export interface NavItem {
   label: string;
@@ -11,11 +12,18 @@ export interface NavItem {
   icon: React.ReactNode;
   // Shown under the page title so staff know what the page changes on the website
   description: string;
-  group: "Content" | "Website";
+  group: "Inbox" | "Content" | "Website";
 }
 
 // One list drives the sidebar and the page headers, so names and icons always match
 export const NAV_ITEMS: NavItem[] = [
+  {
+    label: "Feedback",
+    path: "/feedback",
+    icon: <RateReviewIcon />,
+    description: "Compliments and complaints guests send from the website's Feedback page.",
+    group: "Inbox",
+  },
   {
     label: "Menu",
     path: "/",

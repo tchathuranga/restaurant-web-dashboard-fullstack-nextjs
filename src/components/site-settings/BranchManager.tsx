@@ -17,7 +17,7 @@ import {
   importDefaultBranches,
 } from "@/services/siteService";
 
-const EMPTY_FORM = { name: "", address: "", hours: "", phone: "", mapUrl: "", uberUrl: "", pickmeUrl: "" };
+const EMPTY_FORM = { name: "", address: "", hours: "", phone: "", whatsapp: "", mapUrl: "", uberUrl: "", pickmeUrl: "" };
 type FormState = typeof EMPTY_FORM;
 
 const FIELDS: { key: keyof FormState; label: string; placeholder: string; required?: boolean; hint?: string }[] = [
@@ -25,6 +25,7 @@ const FIELDS: { key: keyof FormState; label: string; placeholder: string; requir
   { key: "address", label: "Address", placeholder: "280 High Level Road, Nugegoda", required: true },
   { key: "hours", label: "Opening hours", placeholder: "10:00 AM - 10:00 PM", required: true },
   { key: "phone", label: "Phone", placeholder: "+94 11 282 9298", required: true },
+  { key: "whatsapp", label: "WhatsApp number", placeholder: "+94 77 123 4567", hint: "Optional. Shown on the Function Booking page so guests can send a booking enquiry. Leave empty to hide WhatsApp for this branch." },
   { key: "mapUrl", label: "Google Maps link", placeholder: "https://maps.app.goo.gl/...", hint: "Optional. In Google Maps, open the branch, tap Share and copy the link. The footer opens it when the branch name is clicked." },
   { key: "uberUrl", label: "Uber Eats link", placeholder: "https://www.ubereats.com/...", hint: "Optional. Leave empty to hide Uber Eats for this branch." },
   { key: "pickmeUrl", label: "PickMe Food link", placeholder: "https://food.pickme.lk/...", hint: "Optional. Leave empty to hide PickMe for this branch." },
@@ -72,6 +73,7 @@ const BranchManager = () => {
       address: branch.address,
       hours: branch.hours,
       phone: branch.phone,
+      whatsapp: branch.whatsapp || "",
       mapUrl: branch.mapUrl || "",
       uberUrl: branch.uberUrl || "",
       pickmeUrl: branch.pickmeUrl || "",
@@ -85,6 +87,9 @@ const BranchManager = () => {
     for (const f of FIELDS) {
       const value = form[f.key].trim();
       if (f.required && !value) next[f.key] = `Please enter the ${f.label.toLowerCase()}`;
+      if (f.key === "whatsapp" && value && !/^\+?[\d\s()-]{7,20}$/.test(value)) {
+        next[f.key] = "Enter a phone number, e.g. +94 77 123 4567";
+      }
       if ((f.key === "mapUrl" || f.key === "uberUrl" || f.key === "pickmeUrl") && value && !/^https?:\/\/\S+$/i.test(value)) {
         next[f.key] = "Enter a full link starting with https://";
       }
@@ -138,7 +143,7 @@ const BranchManager = () => {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <p className="text-sm text-ink-muted max-w-xl">
-          Branch details appear on the Contact Us and Our Story pages, the footer (with a map link), and the header&apos;s hours and
+          Branch details appear on the Contact Us, Our Story and Function Booking pages, the Feedback form, the footer (with a map link), and the header&apos;s hours and
           &quot;Order online&quot; menus.
         </p>
         <button type="button" onClick={openAdd} className="sv-btn-primary px-5 py-2.5">
@@ -168,6 +173,7 @@ const BranchManager = () => {
                 <div><dt className="inline font-semibold">Address: </dt><dd className="inline">{branch.address}</dd></div>
                 <div><dt className="inline font-semibold">Hours: </dt><dd className="inline">{branch.hours}</dd></div>
                 <div><dt className="inline font-semibold">Phone: </dt><dd className="inline">{branch.phone}</dd></div>
+                <div><dt className="inline font-semibold">WhatsApp: </dt><dd className="inline">{branch.whatsapp || <span className="text-gray-400">not set</span>}</dd></div>
                 <div className="truncate"><dt className="inline font-semibold">Map: </dt><dd className="inline">{branch.mapUrl ? <a href={branch.mapUrl} target="_blank" rel="noopener noreferrer" className="text-saffron hover:underline">Open in Google Maps</a> : <span className="text-gray-400">not set</span>}</dd></div>
                 <div className="truncate"><dt className="inline font-semibold">Uber Eats: </dt><dd className="inline">{branch.uberUrl || <span className="text-gray-400">not set</span>}</dd></div>
                 <div className="truncate"><dt className="inline font-semibold">PickMe: </dt><dd className="inline">{branch.pickmeUrl || <span className="text-gray-400">not set</span>}</dd></div>
