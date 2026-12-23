@@ -1,13 +1,21 @@
 import { IBranch } from '@/types/branch';
+import { BannerSettings } from '@/types/siteBanner';
 import { DELETE, jsonBody, request } from '@/services/apiClient';
 
 export { uploadBannerImage } from '@/services/uploadService';
 
 // Banners
-export const getBanners = () => request<Record<string, string[]>>('/api/banners');
+export const getBanners = () => request<BannerSettings>('/api/banners');
 
-export const saveBanner = (page: string, images: string[]) =>
-  request<unknown>('/api/banners', jsonBody('PUT', { page, images }));
+// Text fields of a page banner; empty title or subtitle uses the website's built-in text
+export interface BannerText {
+  title: string;
+  subtitle: string;
+  subtitleLink: string;
+}
+
+export const saveBanner = (page: string, images: string[], text: BannerText) =>
+  request<unknown>('/api/banners', jsonBody('PUT', { page, images, ...text }));
 
 // Branches
 export const getBranches = () => request<IBranch[]>('/api/branches');
