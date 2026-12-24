@@ -105,6 +105,11 @@ model SiteBanner {
   id        String   @id @default(uuid()) @db.VarChar(36)
   page      String   @unique @db.VarChar(100)
   images    Json
+  // Where the banner subtitle links to (a site path like /food-menu or a full URL); empty hides the subtitle
+  subtitleLink String @default("") @db.VarChar(500)
+  // Banner heading and subtitle text; empty uses the text built into the website page
+  title        String @default("") @db.VarChar(150)
+  subtitle     String @default("") @db.VarChar(300)
   createdAt DateTime @default(now()) @db.DateTime(3)
   updatedAt DateTime @updatedAt @db.DateTime(3)
 
