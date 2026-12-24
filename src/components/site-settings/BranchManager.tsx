@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Dialog from "@mui/material/Dialog";
+import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import FormContainer from "@/components/common/FormContainer";
 import Field from "@/components/common/Field";
 import RowActions from "@/components/common/RowActions";
@@ -20,16 +21,42 @@ import {
 const EMPTY_FORM = { name: "", address: "", hours: "", phone: "", whatsapp: "", mapUrl: "", uberUrl: "", pickmeUrl: "" };
 type FormState = typeof EMPTY_FORM;
 
-const FIELDS: { key: keyof FormState; label: string; placeholder: string; required?: boolean; hint?: string }[] = [
-  { key: "name", label: "Branch name", placeholder: "Sri Vihar – Nugegoda", required: true, hint: "Shown in the header menus. The footer drops the \"Sri Vihar –\" part." },
-  { key: "address", label: "Address", placeholder: "280 High Level Road, Nugegoda", required: true },
-  { key: "hours", label: "Opening hours", placeholder: "10:00 AM - 10:00 PM", required: true },
-  { key: "phone", label: "Phone", placeholder: "+94 11 282 9298", required: true },
-  { key: "whatsapp", label: "WhatsApp number", placeholder: "+94 77 123 4567", hint: "Optional. Shown on the Function Booking page so guests can send a booking enquiry. Leave empty to hide WhatsApp for this branch." },
-  { key: "mapUrl", label: "Google Maps link", placeholder: "https://maps.app.goo.gl/...", hint: "Optional. In Google Maps, open the branch, tap Share and copy the link. The footer opens it when the branch name is clicked." },
-  { key: "uberUrl", label: "Uber Eats link", placeholder: "https://www.ubereats.com/...", hint: "Optional. Leave empty to hide Uber Eats for this branch." },
-  { key: "pickmeUrl", label: "PickMe Food link", placeholder: "https://food.pickme.lk/...", hint: "Optional. Leave empty to hide PickMe for this branch." },
+type FieldGroup = "details" | "contact" | "ordering";
+
+const FIELDS: { key: keyof FormState; label: string; placeholder: string; group: FieldGroup; required?: boolean; hint?: string; half?: boolean }[] = [
+  { key: "name", group: "details", label: "Branch name", placeholder: "Sri Vihar – Nugegoda", required: true, hint: "Shown in the header menus. The footer drops the \"Sri Vihar –\" part." },
+  { key: "address", group: "details", label: "Address", placeholder: "280 High Level Road, Nugegoda", required: true },
+  { key: "hours", group: "details", label: "Opening hours", placeholder: "10:00 AM - 10:00 PM", required: true, half: true },
+  { key: "phone", group: "details", label: "Phone", placeholder: "+94 11 282 9298", required: true, half: true },
+  { key: "whatsapp", group: "contact", label: "WhatsApp number", placeholder: "+94 77 123 4567", hint: "Shown on the Function Booking page so guests can send a booking enquiry. Leave empty to hide WhatsApp for this branch." },
+  { key: "mapUrl", group: "contact", label: "Google Maps link", placeholder: "https://maps.app.goo.gl/...", hint: "In Google Maps, open the branch, tap Share and copy the link. The footer opens it when the branch name is clicked." },
+  { key: "uberUrl", group: "ordering", label: "Uber Eats link", placeholder: "https://www.ubereats.com/...", hint: "Leave empty to hide Uber Eats for this branch." },
+  { key: "pickmeUrl", group: "ordering", label: "PickMe Food link", placeholder: "https://food.pickme.lk/...", hint: "Leave empty to hide PickMe for this branch." },
 ];
+
+// The form is split into these sections, in this order
+const FIELD_GROUPS: { key: FieldGroup; title: string; hint?: string }[] = [
+  { key: "details", title: "Branch details" },
+  { key: "contact", title: "Contact & location", hint: "Optional" },
+  { key: "ordering", title: "Online ordering", hint: "Optional. Shown in the header's \"Order online\" menu." },
+];
+
+const NotSet = () => <span className="text-gray-400">Not set</span>;
+
+// One delivery service on a branch card: a link when set, a muted pill when not
+const OrderChip = ({ label, url }: { label: string; url?: string }) =>
+  url ? (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800 hover:underline"
+    >
+      {label} ✓
+    </a>
+  ) : (
+    <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-500">{label}: not set</span>
+  );
 
 const BranchManager = () => {
   const toast = useToast();
@@ -169,17 +196,31 @@ const BranchManager = () => {
           {branches.map((branch) => (
             <div key={branch._id} className="sv-panel p-5 flex flex-col">
               <h3 className="text-2xl font-bold text-maroon">{branch.name}</h3>
-              <dl className="mt-3 text-sm text-ink grid gap-1.5">
-                <div><dt className="inline font-semibold">Address: </dt><dd className="inline">{branch.address}</dd></div>
-                <div><dt className="inline font-semibold">Hours: </dt><dd className="inline">{branch.hours}</dd></div>
-                <div><dt className="inline font-semibold">Phone: </dt><dd className="inline">{branch.phone}</dd></div>
-                <div><dt className="inline font-semibold">WhatsApp: </dt><dd className="inline">{branch.whatsapp || <span className="text-gray-400">not set</span>}</dd></div>
-                <div className="truncate"><dt className="inline font-semibold">Map: </dt><dd className="inline">{branch.mapUrl ? <a href={branch.mapUrl} target="_blank" rel="noopener noreferrer" className="text-saffron hover:underline">Open in Google Maps</a> : <span className="text-gray-400">not set</span>}</dd></div>
-                <div className="truncate"><dt className="inline font-semibold">Uber Eats: </dt><dd className="inline">{branch.uberUrl || <span className="text-gray-400">not set</span>}</dd></div>
-                <div className="truncate"><dt className="inline font-semibold">PickMe: </dt><dd className="inline">{branch.pickmeUrl || <span className="text-gray-400">not set</span>}</dd></div>
+              <p className="mt-1 flex items-start gap-1 text-sm text-ink-muted">
+                <PlaceOutlinedIcon sx={{ fontSize: 18 }} className="mt-px shrink-0" />
+                {branch.address}
+              </p>
+
+              <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 text-sm text-ink sm:grid-cols-2">
+                <div><dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Hours</dt><dd>{branch.hours}</dd></div>
+                <div><dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Phone</dt><dd>{branch.phone}</dd></div>
+                <div><dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">WhatsApp</dt><dd>{branch.whatsapp || <NotSet />}</dd></div>
+                <div>
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Map</dt>
+                  <dd>{branch.mapUrl ? <a href={branch.mapUrl} target="_blank" rel="noopener noreferrer" className="text-saffron hover:underline">Open in Google Maps</a> : <NotSet />}</dd>
+                </div>
               </dl>
+
+              <div className="mt-4 mb-4">
+                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-ink-muted">Order online</p>
+                <div className="flex flex-wrap gap-2">
+                  <OrderChip label="Uber Eats" url={branch.uberUrl} />
+                  <OrderChip label="PickMe" url={branch.pickmeUrl} />
+                </div>
+              </div>
+
               <RowActions
-                className="mt-4 pt-3 border-t border-gold/30"
+                className="mt-auto pt-3 border-t border-gold/30"
                 onEdit={() => openEdit(branch)}
                 onDelete={() => setDeleteTarget(branch)}
               />
@@ -196,18 +237,30 @@ const BranchManager = () => {
           onSave={handleSave}
           onDiscard={() => setOpen(false)}
         >
-          {FIELDS.map((field, index) => (
-            <Field key={field.key} label={field.label} htmlFor={`branch-${field.key}`} required={field.required} hint={field.hint} error={errors[field.key]}>
-              <input
-                id={`branch-${field.key}`}
-                type="text"
-                autoFocus={index === 0}
-                className="sv-input"
-                placeholder={field.placeholder}
-                value={form[field.key]}
-                onChange={(e) => setForm({ ...form, [field.key]: e.target.value })}
-              />
-            </Field>
+          {FIELD_GROUPS.map((group) => (
+            <fieldset key={group.key} className="mb-5 border-b border-gold/20 last:mb-0 last:border-b-0">
+              <legend className="mb-3 text-lg font-bold text-maroon">
+                {group.title}
+                {group.hint && <span className="ml-2 text-xs font-normal text-ink-muted">{group.hint}</span>}
+              </legend>
+              <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+                {FIELDS.filter((field) => field.group === group.key).map((field) => (
+                  <div key={field.key} className={field.half ? "" : "sm:col-span-2"}>
+                    <Field label={field.label} htmlFor={`branch-${field.key}`} required={field.required} hint={field.hint} error={errors[field.key]}>
+                      <input
+                        id={`branch-${field.key}`}
+                        type="text"
+                        autoFocus={field.key === "name"}
+                        className="sv-input"
+                        placeholder={field.placeholder}
+                        value={form[field.key]}
+                        onChange={(e) => setForm({ ...form, [field.key]: e.target.value })}
+                      />
+                    </Field>
+                  </div>
+                ))}
+              </div>
+            </fieldset>
           ))}
         </FormContainer>
       </Dialog>

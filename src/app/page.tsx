@@ -190,7 +190,6 @@ export default function Home() {
                             key={item._id}
                             image={item.image}
                             title={item.title}
-                            price={item.price}
                             onDelete={() => setDeleteTarget(item)}
                             onUpdate={() => openEdit(item)}
                           />
